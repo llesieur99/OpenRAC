@@ -407,7 +407,10 @@ there when it is added.
   bar, Material's 24/16 px margins, a ripple under the finger
   (`src/lib/ripple.ts`), snackbar-style toasts and no text selection on
   controls. The `--nav-*` tokens say what the navigation takes of the window.
-- Window sizes: the window opens at 1200 × 780, can be resized, and cannot be
+- Window sizes: on Linux under Gamescope, the launcher requests fullscreen,
+  so the compositor can size its content to the display rather than scale the
+  initial window. If the request fails, the ordinary desktop sizing is used.
+  On a desktop, the window opens at 1200 × 780, can be resized, and cannot be
   made smaller than 960 × 560 (`tauri.conf.json`). 560 is as tall as a
   1366 × 768 laptop at 125 % scaling leaves room for above the taskbar, so the
   floor does not go higher. On a screen with less room than that (a 1080p

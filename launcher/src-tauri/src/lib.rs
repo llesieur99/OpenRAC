@@ -3187,10 +3187,15 @@ fn open_with_system(target: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// On a screen too small for the window (a 1080p screen at 150 % or 200 %), the window opens at
-/// what the screen has room for and can be made that small (core/src/window.rs).
+/// Gamescope manages a whole display, without the desktop's maximize button: request fullscreen
+/// rather than leaving it to scale the initial 1200 x 780 window. On an ordinary desktop, or if
+/// that request fails, fit a window that is too large to the screen (core/src/window.rs).
 #[cfg(desktop)]
 fn fit_to_screen(window: &tauri::WebviewWindow) {
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("GAMESCOPE_WAYLAND_DISPLAY").is_some() && window.set_fullscreen(true).is_ok() {
+        return;
+    }
     let (Ok(Some(monitor)), Ok(size)) = (window.current_monitor(), window.inner_size()) else { return };
     let scale = monitor.scale_factor();
     let area = monitor.work_area().size.to_logical::<f64>(scale);
