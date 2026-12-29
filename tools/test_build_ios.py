@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+import os
 import tempfile
 import unittest
 import zipfile
@@ -18,6 +19,7 @@ class SideloadTests(unittest.TestCase):
         binary = self.app / "OpenRAC"
         binary.write_bytes(b"test")
         binary.chmod(0o755)
+        os.utime(binary, (0, 0))
 
     def test_payload_preserves_executable_and_excludes_siblings(self):
         (self.app.parent / "private.iso").touch()

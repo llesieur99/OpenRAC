@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 
@@ -24,9 +25,13 @@ def unsigned_ipa(app: Path) -> Path:
             raise ValueError(f"Unexpected file in unsigned app: {path.relative_to(app)}")
         if path.is_file():
             files.append(path)
-    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
-        for path in sorted(files):
-            archive.write(path, Path("Payload") / path.relative_to(app.parent))
+    # Some reproducible framework archives use the Unix epoch, before ZIP's 1980 minimum.
+    with tempfile.TemporaryDirectory(dir=app.parent) as staging:
+        pending = Path(staging) / output.name
+        with zipfile.ZipFile(pending, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as archive:
+            for path in sorted(files):
+                archive.write(path, Path("Payload") / path.relative_to(app.parent))
+        pending.replace(output)
     return output
 
 
