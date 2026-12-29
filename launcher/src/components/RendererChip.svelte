@@ -155,7 +155,7 @@
     white-space: nowrap;
   }
 
-  :global(html[data-platform="android"]) .renderer {
+  :global(html[data-mobile]) .renderer {
     margin-block: calc((1lh - 30px) / 2);
   }
 </style>

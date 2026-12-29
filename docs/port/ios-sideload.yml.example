@@ -1,0 +1,63 @@
+name: iOS sideload (WIP)
+on:
+  workflow_dispatch:
+  push:
+    branches: [llesieur99/ios-sideload]
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Prepare the NTSC-U sources and launcher
+        run: |
+          git submodule update --init --depth 1 games/rac1/ntsc-decomp
+          python3 tools/sources.py apply rac1/ntsc
+          rustup target add aarch64-apple-ios
+          command -v ninja || brew install ninja
+          corepack enable
+          cd launcher
+          yarn install --immutable
+          yarn typecheck
+          yarn test
+          yarn playwright-core install chromium --only-shell
+          yarn test:android e2e/ios.test.ts
+      - name: Test the iOS adapter and packaging
+        run: |
+          cargo test --locked --manifest-path launcher/ios/Cargo.toml
+          python3 -m unittest discover -s port/ios
+          python3 -m unittest discover -s tools -p test_build_ios.py
+      - name: Fetch pinned iOS frameworks
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fLsS --retry 3 -o vk.tar https://github.com/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-ios.tar
+          curl -fLsS --retry 3 -o python.tar.gz https://github.com/beeware/Python-Apple-support/releases/download/3.14-b14/Python-3.14-iOS-support.b14.tar.gz
+          echo "b5d947b1660e6e9fed40b9cd2387e160aaab9e80b775c0cef7e14059405178c1  vk.tar" | shasum -a 256 -c -
+          echo "703ff822529f46edcbcd8b88096b2544f6990f3109ad38b4b4b61bb489a7c1ee  python.tar.gz" | shasum -a 256 -c -
+          tar xf vk.tar
+          tar xzf python.tar.gz
+      - name: Build without a disc or signing credentials
+        run: |
+          python3 tools/build_ios.py --build-dir "$RUNNER_TEMP/ios" \
+            --moltenvk "$RUNNER_TEMP/MoltenVK/MoltenVK/dynamic/MoltenVK.xcframework/ios-arm64/MoltenVK.framework" \
+            --python-xcframework "$RUNNER_TEMP/Python.xcframework" --build-number "$GITHUB_RUN_NUMBER"
+          unzip -tq "$RUNNER_TEMP/ios/OpenRAC-unsigned.ipa"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: OpenRAC-iOS-unsigned
+          path: ${{ runner.temp }}/ios/OpenRAC-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7

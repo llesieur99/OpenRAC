@@ -473,8 +473,8 @@
     cursor: pointer;
   }
 
-  :global(html[data-platform="android"]) .trust label,
-  :global(html[data-platform="android"]) .tick {
+  :global(html[data-mobile]) .trust label,
+  :global(html[data-mobile]) .tick {
     min-height: 44px;
     align-items: center;
   }

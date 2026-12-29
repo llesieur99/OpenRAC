@@ -1,4 +1,8 @@
-# iPhone and iPad
+# iPhone and iPad (WIP)
+
+This build is for personal sideloading on iOS or iPadOS 17 or later. It uses
+the Android launcher’s disc shelf, game pictures and navigation rail. Each
+platform keeps its own file picker and controller support.
 
 The iOS target uses the same native C/C++ game engine, SDL UIKit/audio/input,
 and Vulkan through MoltenVK. Gameplay needs no JIT. The launcher uses the
@@ -15,8 +19,7 @@ existing Svelte interface and shared Rust core through a small iOS adapter.
 | `port/cmake/IosApp.cmake` | iOS bundle and framework assembly |
 | `tools/build_ios.py` | Reproducible frontend, Rust and CMake build entry point |
 
-Desktop builds do not depend on `launcher/ios`. The installed apps and the
-working device branch can be kept while reviewing this integration separately.
+Desktop builds do not depend on `launcher/ios`.
 
 ## Build
 
@@ -32,28 +35,55 @@ used by the public bridge check has SHA-256
 These frameworks are build inputs outside the checkout, never source commits.
 
 ```sh
+git submodule update --init --depth 1 games/rac1/ntsc-decomp
+python3 tools/sources.py apply rac1/ntsc
 python3 tools/build_ios.py --build-dir /private/path/build-ios \
   --moltenvk /private/path/MoltenVK.xcframework/ios-arm64/MoltenVK.framework \
   --python-xcframework /private/path/Python.xcframework \
-  --disc /private/path/SCUS_971.99.iso --team YOUR_TEAM \
+  --team YOUR_TEAM \
   --bundle-id your.reverse.domain.openrac
 ```
 
 The command builds the shared frontend, `openrac-launcher-ios` for
 `aarch64-apple-ios`, and the native application. To use already-built launcher
 artifacts, pass `--skip-launcher-build --launcher-library /private/path/libopenrac_launcher_ios.a`.
-The output is `OpenRAC.app`; sign all its frameworks and then the application
-with an appropriate provisioning profile before installation.
+Use a clean checkout and a fresh build folder. No game image is needed on the Mac.
+The outputs are `OpenRAC.app` and `OpenRAC-unsigned.ipa`. The IPA contains
+`Payload/OpenRAC.app` and no development profile. The default identifier is
+`dev.openrac.launcher.ios`. Use your own registered identifier when signing.
 
-`--build-number` sets Apple's build number. `--store-url` optionally sets the
-App Store HTTPS page of a distribution. The application version comes from
-`launcher/package.json`. No personal team, Store record or signing profile is
-required in the repository. Builds default to `dev.openrac.launcher.ios`.
+## Install a development build
 
-Enable **Extended Virtual Addressing** for the chosen App ID and sign with
-`port/ios/OpenRAC.entitlements`: the engine reserves a 4 GB address range, with
-only the game's regions backed by physical pages. Deployment starts at iOS 17;
-that minimum is not a performance claim for every supported device.
+1. Configure an explicit App ID with Extended Virtual Addressing. The engine reserves
+   a 4 GB address range. Create a development profile for that ID, certificate
+   and device. Signing tools must preserve this entitlement. Free-team signing
+   and third-party signing services have not been validated.
+2. For an IPA, use a signer that signs every embedded framework and the app with
+   the matching profile. For a local build on a Mac, work on a copy of the app
+   outside the build folder. Set `APP`, `PROFILE` and `IDENTITY` to that copy,
+   your development profile and your Apple Development identity respectively.
+   Set `ENTITLEMENTS` to a private plist containing the entitlement from
+   `port/ios/OpenRAC.entitlements`, the profile’s application-identifier and
+   com.apple.developer.team-identifier. Keep those values outside Git.
+
+   ```sh
+   cp "$PROFILE" "$APP/embedded.mobileprovision"
+   for framework in "$APP"/Frameworks/*.framework; do
+     codesign --force --sign "$IDENTITY" "$framework" || exit 1
+   done
+   codesign --force --sign "$IDENTITY" --entitlements "$ENTITLEMENTS" "$APP"
+   codesign --verify --deep --strict "$APP"
+   xcrun devicectl device install app --device "$DEVICE" "$APP"
+   ```
+
+3. Enable Developer Mode on the paired device if prompted. To update, keep the
+   same signing team and identifier. Export saves first and keep the existing
+   installation in place.
+4. Put your own US Ratchet & Clank ISO in Files, for example via AirDrop or iCloud
+   Drive. Download the file locally and allow about 10 GiB of additional free space.
+   Select Ratchet & Clank on the disc shelf, tap **Setup from your disc**,
+   choose the ISO and keep OpenRAC open until **Play** is available. Cancelling
+   the picker leaves the previous installation alone.
 
 ## Engines and game data
 
@@ -64,7 +94,7 @@ A new engine needs its native port and signed importer, not just a catalogue
 entry. The current registered engine is `rac1-ntsc`; its specific export steps
 live in `port/ios/importers/rac1.py`.
 
-Use **Set up from your disc** and choose your own NTSC-U ISO in Files. The app
+The app
 copies it into `Documents/OpenRAC/active/rac1/data`, validates it and prepares
 the levels locally with the existing exporter. CPython runs bundled preparation
 code only; no code from the disc is executed or downloaded. A failed or
@@ -139,39 +169,17 @@ Held buttons must be released before they act again after a dialog or app
 transition. Controller polling stops before handing the engine to SDL, so
 launcher navigation cannot consume gameplay input.
 
-## Checks and release
+## Checks
 
-No CI job builds or tests iOS. Check it on a Mac by hand: the memory and lifecycle
-tests, the iOS runtime and Rust adapter cross-compiles, and the UIKit/WebKit/Python bridge
-against the iOS SDK. Full engine builds need the contributor's private disc.
+The inactive workflow template in `docs/port/ios-sideload.yml.example` builds without a disc or signing account. To enable it, copy it into `.github/workflows/ios-sideload.yml` in a repository with Actions enabled.
+A push to the WIP branch checks the build only. Manual dispatch, when enabled
+on the default branch, also keeps the unsigned IPA as a short-lived artifact.
+Use the local build above when the workflow is available only on a branch.
 
-Before release, check physical iPhone/iPad startup, Files import, touch/gamepad
-input, sound, saves, suspend/resume and sustained gameplay. Source tests, an
-unsigned build, a signed device installation, a Store upload and Apple approval
-are separate pieces of evidence. Keep the project's licenses and credits, and
-ensure Store descriptions, declarations and screenshots match the tested build.
-
-## App Store preparation
-
-Use `--store-artwork` (CMake: `OPENRAC_IOS_STORE_ARTWORK=ON`) for a Store bundle.
-This keeps the shared launcher layout and the full catalogue, but uses the six
-original geometric OpenRAC illustrations in `launcher/public/img/store` instead
-of the desktop game's thumbnails/backgrounds. The packaging step omits the
-other `img` files and refuses stale desktop pictures in the output bundle.
-Use a fresh build bundle when changing artwork modes. Desktop and development
-builds keep their existing pictures by default.
-
-The Store build must contain neither a retail image nor prepared game data,
-saves, private signing material or test fixtures. Sign it with an App Store
-profile that includes Extended Virtual Addressing; development provisioning is
-not a distribution build. The application version follows the launcher package,
-and `--build-number` must be unused on App Store Connect.
-
-Privacy policy: [PRIVACY-IOS.md](PRIVACY-IOS.md). Account contacts, signing secrets,
-Apple API responses, certificates/profiles and local release packages stay outside
-Git. FR/EN listing text should state the supported NTSC-U engine, user-provided
-disc requirement, English UI, and unavailable future engines. Catalogue entries
-without an included native engine cannot start setup on iOS.
-
-Verify archive contents/signatures, Apple validation and processing separately.
-An uploaded or `VALID` build is not a submitted review or a public Store release.
+Run `python3 -m unittest discover -s port/ios` and
+`python3 -m unittest discover -s tools -p test_build_ios.py` at the root.
+In `launcher`, run `yarn test`, `yarn test:android e2e/ios.test.ts` with
+Playwright Chromium installed, and `cargo test --locked -p openrac-launcher-ios`.
+The browser test simulates Files on phone and tablet layouts. Check a real
+signed build on both devices for first import, cancellation, launch,
+controller navigation, touch controls and save transfer before release.

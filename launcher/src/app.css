@@ -258,7 +258,7 @@ html[data-starting] {
 /* Android: Material's margins (24 dp beside the content, 16 on a phone held upright), and the
    navigation as its apps have it: a rail on the left, or a bar at the bottom when the window is
    narrow. */
-html[data-platform="android"] {
+html[data-mobile] {
   --page-x: 24px;
   --page-top: 20px;
   --page-bottom: 32px;
@@ -271,7 +271,7 @@ html[data-platform="android"] {
 }
 
 @media (max-width: 599px) {
-  html[data-platform="android"] {
+  html[data-mobile] {
     --page-x: 16px;
     --page-top: 16px;
     --nav-left: 0px;
@@ -1101,7 +1101,7 @@ main {
 
 /* A desktop's header lies over the page (Header.svelte). In the root picture it was under the
    page's picture, and a scrolled page washed over its buttons; in a layer of its own, on top. */
-html:not([data-platform="android"]) .site-header {
+html:not([data-mobile]) .site-header {
   view-transition-name: header;
 }
 
@@ -1147,13 +1147,13 @@ html[data-nav="back"] {
   --page-out: 28px 0;
 }
 
-html[data-platform="android"][data-nav="forward"],
+html[data-mobile][data-nav="forward"],
 html[data-nav="down"] {
   --page-in: 0 48px;
   --page-out: 0 -28px;
 }
 
-html[data-platform="android"][data-nav="back"],
+html[data-mobile][data-nav="back"],
 html[data-nav="up"] {
   --page-in: 0 -48px;
   --page-out: 0 28px;
@@ -1317,17 +1317,17 @@ html[data-motion="slides"] :is(.page > :is(section, .panel, h1), .tile.rise) {
 
 /* A touch screen scrolls by dragging, and Android's own apps show no bars: these styled bars,
    which the WebView draws all the time, read there as stray strips at a panel's edge. */
-html[data-platform="android"] ::-webkit-scrollbar {
+html[data-mobile] ::-webkit-scrollbar {
   width: 0;
   height: 0;
 }
 
-html[data-platform="android"] * {
+html[data-mobile] * {
   scrollbar-width: none;
 }
 
 /* Android's WebView flickers under a blurred backdrop (main.ts): the panels stay translucent. */
-html[data-platform="android"] * {
+html[data-mobile] * {
   backdrop-filter: none !important;
 }
 
@@ -1346,18 +1346,18 @@ body {
 
 /* A finger needs 44 px (Material's 48 dp less the space around): every button and field keeps
    its look and grows to that height, so they all stay the same height. */
-html[data-platform="android"]
+html[data-mobile]
   :is(button, input:not([type="checkbox"], [type="radio"], [type="range"]), select) {
   min-height: 44px;
 }
 
 /* A segmented choice's strip is the control: it is 44 px, its values 40 px inside it. */
-html[data-platform="android"] .segmented button {
+html[data-mobile] .segmented button {
   min-height: 40px;
 }
 
 /* 16 px text in a field on Android, so the WebView does not zoom in on focus. */
-html[data-platform="android"]
+html[data-mobile]
   :is(input[type="text"], input[type="search"], input[type="number"], textarea, select) {
   font-size: 1rem;
 }

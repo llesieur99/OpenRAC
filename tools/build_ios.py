@@ -4,10 +4,30 @@
 """Build the native iPhone/iPad application; keep discs and build output private."""
 import argparse
 import os
+import zipfile
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+
+
+def unsigned_ipa(app: Path) -> Path:
+    """Archive only this app. Do not export a device profile or a prior signed installation."""
+    output = app.parent / "OpenRAC-unsigned.ipa"
+    if not (app / "OpenRAC").is_file() or not (app / "Info.plist").is_file():
+        raise ValueError("Expected a complete OpenRAC.app")
+    files = []
+    for path in app.rglob("*"):
+        if (path.is_symlink() or path.name == "embedded.mobileprovision"
+                or path == app / "_CodeSignature" or path.name == "SCUS_971.99"
+                or path.suffix.lower() in {".iso", ".chd", ".elf", ".wad", ".vag", ".glb", ".ps2", ".mcr", ".p12", ".mobileprovision"}):
+            raise ValueError(f"Unexpected file in unsigned app: {path.relative_to(app)}")
+        if path.is_file():
+            files.append(path)
+    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted(files):
+            archive.write(path, Path("Payload") / path.relative_to(app.parent))
+    return output
 
 
 def main():
@@ -15,7 +35,7 @@ def main():
     parser.add_argument("--build-dir", type=Path, required=True)
     parser.add_argument("--moltenvk", type=Path, required=True,
                         help="MoltenVK.framework from the iOS ARM64 XCFramework slice")
-    parser.add_argument("--disc", type=Path, required=True, help="Your Ratchet & Clank NTSC-U ISO")
+
     parser.add_argument("--python-xcframework", type=Path, required=True, help="Python 3.14 iOS XCFramework")
     parser.add_argument("--launcher-library", type=Path, help="Prebuilt openrac-launcher-ios static library")
     parser.add_argument("--skip-launcher-build", action="store_true", help="Use the existing shared frontend and adapter")
@@ -30,8 +50,8 @@ def main():
     root = Path(__file__).resolve().parents[1]
     if not shutil.which("cmake") or not shutil.which("ninja"):
         parser.error("Put CMake and Ninja on PATH before building.")
-    if not (args.moltenvk / "MoltenVK").is_file() or not args.disc.is_file():
-        parser.error("The iOS framework and your disc image must exist.")
+    if not (args.moltenvk / "MoltenVK").is_file():
+        parser.error("The iOS MoltenVK framework must exist.")
     if not args.skip_launcher_build:
         subprocess.run(["yarn", "build"], cwd=root / "launcher", check=True)
         subprocess.run(["cargo", "build", "--manifest-path", str(root / "launcher/ios/Cargo.toml"),
@@ -49,14 +69,15 @@ def main():
         f"-DOPENRAC_IOS_MOLTENVK_FRAMEWORK={args.moltenvk.resolve()}",
         f"-DOPENRAC_IOS_PYTHON_XCFRAMEWORK={args.python_xcframework.resolve()}",
         f"-DOPENRAC_IOS_LAUNCHER_LIBRARY={library.resolve()}",
-        f"-DOPENRAC_{args.game.upper().replace(chr(45), chr(95))}_RETAIL_IMAGE={args.disc.resolve()}",
+        f"-DOPENRAC_{args.game.upper().replace(chr(45), chr(95))}_RETAIL_IMAGE=",
         f"-DOPENRAC_IOS_GAME={args.game}", f"-DOPENRAC_IOS_STORE_URL={args.store_url}",
         f"-DOPENRAC_IOS_STORE_ARTWORK={'ON' if args.store_artwork else 'OFF'}",
         f"-DOPENRAC_IOS_BUILD_NUMBER={args.build_number}", f"-DOPENRAC_IOS_TEAM={args.team}", f"-DOPENRAC_IOS_BUNDLE_ID={args.bundle_id}",
     ], check=True)
     subprocess.run(["cmake", "--build", str(args.build_dir.resolve()), "--target", f"openrac-{args.game}",
                     "--parallel", str(args.jobs)], check=True)
-    print(f"Built {args.build_dir.resolve() / 'OpenRAC.app'} (sign before installing).")
+    ipa = unsigned_ipa(args.build_dir.resolve() / "OpenRAC.app")
+    print(f"Built {ipa} (sign before installing).")
 
 
 if __name__ == "__main__":

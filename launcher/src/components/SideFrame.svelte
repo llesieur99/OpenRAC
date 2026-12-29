@@ -4,7 +4,7 @@
   // navigation rail is already on the left, and two columns there leave the page too narrow.
   import type { Snippet } from "svelte";
 
-  import { onAndroid } from "$lib/api";
+  import { mobileLayout } from "$lib/api";
   import { sideList } from "$lib/sideList.svelte";
 
   let { list, children }: { list: Snippet; children: Snippet } = $props();
@@ -12,8 +12,8 @@
 
 <!-- A controller's moves between the two columns (pad.ts, steer): right from the list goes to the
      page's main button, left from the page to the entry open; up and down stay in their column. -->
-<div class={["frame", { narrow: sideList.narrow && !onAndroid }]}>
-  {#if onAndroid}
+<div class={["frame", { narrow: sideList.narrow && !mobileLayout }]}>
+  {#if mobileLayout}
     <aside>{@render list()}</aside>
     <div class="content">{@render children()}</div>
   {:else}
@@ -52,24 +52,24 @@
 
   /* Each column starts at the window's top, under a desktop's header: up over <main>'s room for it
      (App.svelte), its first line below the header. */
-  :global(html:not([data-platform="android"])) .frame {
+  :global(html:not([data-mobile])) .frame {
     height: calc(100% + var(--nav-top));
     margin-top: calc(-1 * var(--nav-top));
   }
 
-  :global(html:not([data-platform="android"])) aside,
-  :global(html:not([data-platform="android"])) .content {
+  :global(html:not([data-mobile])) aside,
+  :global(html:not([data-mobile])) .content {
     padding-top: var(--nav-top);
   }
 
   /* Their scroll bars start under the header, clear of its buttons (Close in the corner). */
-  :global(html:not([data-platform="android"])) aside::-webkit-scrollbar-track,
-  :global(html:not([data-platform="android"])) .content::-webkit-scrollbar-track {
+  :global(html:not([data-mobile])) aside::-webkit-scrollbar-track,
+  :global(html:not([data-mobile])) .content::-webkit-scrollbar-track {
     margin-top: var(--nav-top);
   }
 
   /* The list stays put while the page beside it slides (app.css). */
-  :global(html:not([data-platform="android"])) aside {
+  :global(html:not([data-mobile])) aside {
     view-transition-name: side;
   }
 
@@ -79,20 +79,20 @@
   }
 
   /* One column, and <main> scrolls the two together. */
-  :global(html[data-platform="android"]) .frame {
+  :global(html[data-mobile]) .frame {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     height: auto;
     min-height: 100%;
   }
 
-  :global(html[data-platform="android"]) .content {
+  :global(html[data-mobile]) .content {
     overflow: visible;
   }
 
   /* It scrolls sideways when the entries are wider than the page, by dragging (no bar on Android:
      app.css), and goes up with the page. */
-  :global(html[data-platform="android"]) aside {
+  :global(html[data-mobile]) aside {
     align-self: start;
     overflow: auto hidden;
   }

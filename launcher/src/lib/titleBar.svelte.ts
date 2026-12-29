@@ -5,7 +5,7 @@
 // In the browser preview, ?windows, ?macos or neither (Linux) picks the system, ?systembar the
 // system's bar; ?inactive, ?maximized, ?fullscreen and ?hover=<button> set what the buttons show,
 // for pictures.
-import { api, inTauri, onAndroid, type TitleBarView } from "./api";
+import { api, inTauri, mobileLayout, type TitleBarView } from "./api";
 import { onLight } from "./snow";
 
 interface TitleBarState {
@@ -46,7 +46,7 @@ function mark() {
 
 /** Reads the bar and follows the window. Called once at start. */
 export async function startTitleBar(): Promise<void> {
-  if (onAndroid) return;
+  if (mobileLayout) return;
   titleBar.view = await api.titleBarView();
   mark();
 
@@ -91,7 +91,7 @@ export async function startTitleBar(): Promise<void> {
 
 /** Puts the saved setting's bar on the window. True when only a restart changes it (macOS). */
 export async function applyTitleBar(): Promise<boolean> {
-  if (onAndroid) return false;
+  if (mobileLayout) return false;
   titleBar.view = await api.titleBarApply();
   mark();
 

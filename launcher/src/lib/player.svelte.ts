@@ -343,7 +343,9 @@ export function playerState(game: GameView, v: VersionView): PlayerState {
           ? "Not playable yet. You can run Setup now, so it is ready later."
           : found
             ? `${found.inFolder ? "Found in your games folder" : "Your disc image"}: ${fileName(found.path)}`
-            : "Choose the image (.iso or .chd) of your own disc. OpenRAC never downloads a game.",
+            : onIOS
+              ? "Choose your own NTSC-U disc image (.iso) in Files."
+              : "Choose the image (.iso or .chd) of your own disc. OpenRAC never downloads a game.",
       primary: !planned,
       status: planned ? "Not playable yet" : "No setup yet",
       tone: planned ? "info" : "warn",

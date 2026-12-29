@@ -335,17 +335,17 @@
   }
 
   /* Android's 44 px finger height, as every other button there (app.css). */
-  :global(html[data-platform="android"]) .cap,
-  :global(html[data-platform="android"]) .clear,
-  :global(html[data-platform="android"]) .default {
+  :global(html[data-mobile]) .cap,
+  :global(html[data-mobile]) .clear,
+  :global(html[data-mobile]) .default {
     min-height: 44px;
   }
 
-  :global(html[data-platform="android"]) .caps {
+  :global(html[data-mobile]) .caps {
     grid-template-columns: repeat(2, 156px) 44px;
   }
 
-  :global(html[data-platform="android"]) .default {
+  :global(html[data-mobile]) .default {
     width: 44px;
   }
 

@@ -18,7 +18,7 @@
   import WaveBackdrop from "$components/WaveBackdrop.svelte";
   import { account, nextAccountLink } from "$lib/account.svelte";
   import { accountWatch, recoveryNotice } from "$lib/accountWatch";
-  import { api, errorText, onAndroid } from "$lib/api";
+  import { api, errorText, mobileLayout } from "$lib/api";
   import {
     app,
     lightRung,
@@ -173,7 +173,7 @@
     // and that first one goes on at once too (a first start, or another game than the kept one).
     // On Android's Games tab the disc picked brings its game's colours only when they are on
     // (Settings, General); else the shelf stays in the launcher's own gold.
-    const shelf = onAndroid && app.page === "library" && !(app.config?.gameColors ?? true);
+    const shelf = mobileLayout && app.page === "library" && !(app.config?.gameColors ?? true);
     const game = shelf ? null : (app.version?.split("/")[0] ?? null);
 
     if (!app.config && !game) return;
@@ -206,7 +206,7 @@
 
     if (next === page) return;
     // On a desktop the Games tab and a game's page are one tab: the game list opens the game in place.
-    const sameTab = !onAndroid && Math.max(ORDER[next], ORDER[page]) <= ORDER.game;
+    const sameTab = !mobileLayout && Math.max(ORDER[next], ORDER[page]) <= ORDER.game;
 
     if (sameTab) page = next;
     else
@@ -340,15 +340,15 @@
     <!-- Behind the rail and the page: the wave of Android's Games (shelfWave.svelte.ts) and of the
          update screen, on every system. It fades in place as the tab changes, inside the window's own
          picture of the slide. One for both: opened over Games, the screen keeps the wave there is. -->
-    {#if updating || (onAndroid && shelfWave.on)}
+    {#if updating || (mobileLayout && shelfWave.on)}
       <div
         class={["wave-ground", { "launcher-gold": updating }]}
         aria-hidden="true"
         style={shelfWave.glow && !updating ? `--glow: ${shelfWave.glow}` : undefined}
         in:fade={{ duration: reduced ? 0 : updating ? 900 : 450, easing: cubicOut }}
-        out:fade={{ duration: reduced ? 0 : onAndroid ? 200 : 450, easing: cubicIn }}
+        out:fade={{ duration: reduced ? 0 : mobileLayout ? 200 : 450, easing: cubicIn }}
       >
-        <WaveBackdrop shift={shelfWave.shift} still={reduced} alone={updating || !onAndroid} />
+        <WaveBackdrop shift={shelfWave.shift} still={reduced} alone={updating || !mobileLayout} />
       </div>
     {/if}
     <!-- The Christmas theme's snow, behind the pages and over the wave; none on the update screen (user decision). -->
@@ -358,7 +358,9 @@
         rung={lightRung}
       />{/if}
     <!-- The first run has the bar with only the name (Android's rail is only its tabs). -->
-    {#if app.config.setupComplete}<Header shown={page} />{:else if !onAndroid}<Header setup />{/if}
+    {#if app.config.setupComplete}<Header shown={page} />{:else if !mobileLayout}<Header
+        setup
+      />{/if}
     <main bind:this={view}>
       {#if !app.config.setupComplete}<Settings setup />
       {:else if page === "game"}<Game />
@@ -456,25 +458,25 @@
   /* A desktop's header lies over the page (Header.svelte): the page starts at the window's top and
      scrolls under it, its first line kept below it. A tab with a list takes the room back for its
      two columns (SideFrame.svelte). */
-  :global(html:not([data-platform="android"])) main {
+  :global(html:not([data-mobile])) main {
     padding-top: var(--nav-top);
   }
 
   /* Its scroll bar starts under the header, clear of its buttons (Close in the corner). */
-  :global(html:not([data-platform="android"])) main::-webkit-scrollbar-track {
+  :global(html:not([data-mobile])) main::-webkit-scrollbar-track {
     margin-top: var(--nav-top);
   }
 
   /* Android: the navigation rail beside the page, or its bar under it on a narrow window
      (Header.svelte). */
-  :global(html[data-platform="android"]) .shell {
+  :global(html[data-mobile]) .shell {
     flex-direction: row;
     /* Nothing beside the page scrolls the window: no strip of the background under the rail. */
     overflow: hidden;
   }
 
   @media (max-width: 599px) {
-    :global(html[data-platform="android"]) .shell {
+    :global(html[data-mobile]) .shell {
       flex-direction: column-reverse;
     }
   }
@@ -482,7 +484,7 @@
   /* The rail lies over the page's left edge (Header.svelte): the page's ground and Games' wave run
      under it, its first column kept beside it. */
   @media (min-width: 600px) {
-    :global(html[data-platform="android"]) main {
+    :global(html[data-mobile]) main {
       padding-left: var(--nav-left);
     }
   }

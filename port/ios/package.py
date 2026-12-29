@@ -44,8 +44,9 @@ notices = app / "Notices"
 notice_files = {"launcher/THIRD_PARTY_NOTICES.md", "port/game/common/fonts/OFL-Inter.txt",
                 "port/game/common/fonts/OFL-Orbitron.txt"}
 for engine in json.loads((build / "ios-bundle.json").read_text())["engines"]:
-    notice_files.add(f"games/{engine['game']}/THIRD_PARTY_NOTICES.md")
-    notice_files.add(f"games/{engine['game']}/{engine['version']}/THIRD_PARTY_NOTICES.md")
+    game = json.loads((root / "games" / engine["game"] / "game.json").read_text())
+    source = game["versions"][engine["version"]]["dir"]
+    notice_files.update({f"{source}/LICENSE", f"{source}/THIRD_PARTY_NOTICES.md"})
 for relative in sorted(notice_files):
     target = notices / relative
     target.parent.mkdir(parents=True, exist_ok=True)

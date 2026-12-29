@@ -10,7 +10,7 @@
   import FolderPrompt from "$components/FolderPrompt.svelte";
   import Icon from "$components/Icon.svelte";
   import PlayerNotice from "$components/PlayerNotice.svelte";
-  import { onAndroid } from "$lib/api";
+  import { mobileLayout } from "$lib/api";
   import { app, openVersion } from "$lib/app.svelte";
   import { playerVersion } from "$lib/player.svelte";
 
@@ -27,11 +27,11 @@
   });
 
   $effect(() => {
-    if (target && !onAndroid) openVersion(target);
+    if (target && !mobileLayout) openVersion(target);
   });
 </script>
 
-{#if onAndroid && lib?.games.length && !app.libraryError}
+{#if mobileLayout && lib?.games.length && !app.libraryError}
   <h1 class="sr">Games</h1>
   {#if lib.actionsError}
     <div class="page">

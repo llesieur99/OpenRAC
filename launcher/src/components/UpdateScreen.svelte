@@ -453,7 +453,7 @@
     --room: calc(100vw - 2 * var(--side) - var(--between) - 200px);
   }
 
-  :global(html[data-platform="android"]) .over-all {
+  :global(html[data-mobile]) .over-all {
     --u: clamp(0.8px, 0.45px + 0.55 * min(100vw / 960, 100vh / 540), 1.8px);
     --title: calc(32 * var(--u));
     --words: calc(15 * var(--u));
@@ -465,7 +465,7 @@
   /* A window taller than wide: a phone's sizes. */
   @media (max-aspect-ratio: 1/1) {
     .over-all,
-    :global(html[data-platform="android"]) .over-all {
+    :global(html[data-mobile]) .over-all {
       --u: clamp(0.8px, 0.45px + 0.55 * min(100vw / 390, 100vh / 720), 1.8px);
       --title: calc(32 * var(--u));
       --words: calc(15 * var(--u));
@@ -486,7 +486,7 @@
   /* A phone on its side has little height: less air. */
   @media (max-height: 440px) {
     .over-all,
-    :global(html[data-platform="android"]) .over-all {
+    :global(html[data-mobile]) .over-all {
       --side: 12px;
       --logo: calc(28 * var(--u));
       --apart: calc(16 * var(--u));

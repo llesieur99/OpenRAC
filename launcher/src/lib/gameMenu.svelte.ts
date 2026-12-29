@@ -58,7 +58,12 @@ export function gameMenu(
 
   // From scratch: everything built before is deleted first (tools/build_port.py --clean); on
   // Android, the levels are read from the disc again (rebuildSteps).
-  if (isBuilt(game, v) && (next?.kind === "play" || next?.kind === "levels") && rebuildSteps(v)) {
+  if (
+    app.info?.platform !== "ios" &&
+    isBuilt(game, v) &&
+    (next?.kind === "play" || next?.kind === "levels") &&
+    rebuildSteps(v)
+  ) {
     items.push({ label: "Rebuild the game", icon: "build", run: () => void rebuild(v) });
   }
 
@@ -71,6 +76,7 @@ export function gameMenu(
   }
 
   if (setUp) items.push({ label: "Logs and crash reports", icon: "book", run: showLogs });
+  if (app.info?.platform === "ios") return items;
 
   // The game's folders are in its Storage tile. Android: the activity log is the rail's running job.
   if (!onAndroid) {

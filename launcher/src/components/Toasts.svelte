@@ -6,7 +6,7 @@
   import { cubicOut } from "svelte/easing";
   import { fade, fly } from "svelte/transition";
 
-  import { api, onAndroid } from "$lib/api";
+  import { api, mobileLayout } from "$lib/api";
   import { app, type BakeNotice, dismissToast, guard, holdToasts } from "$lib/app.svelte";
   import { reduced } from "$lib/motion";
   import { hidePaths } from "$lib/paths";
@@ -15,7 +15,7 @@
 
   // Android: in from below, out by fading, and the others slide into the place one leaves. A
   // desktop's arrive as they did (app.css .rise) and go at once.
-  const still = reduced || !onAndroid;
+  const still = reduced || !mobileLayout;
   const into = { y: 16, opacity: 0, duration: still ? 0 : 240, easing: cubicOut };
   const away = { duration: still ? 0 : 160 };
   const move = { duration: still ? 0 : 220, easing: cubicOut };
@@ -65,7 +65,7 @@
   <div class="list" role="alert">
     {#each errors as t (t.id)}
       <div
-        class={["toast error", { rise: !onAndroid }]}
+        class={["toast error", { rise: !mobileLayout }]}
         in:fly={into}
         out:fade={away}
         animate:flip={move}
@@ -83,7 +83,7 @@
               <pre>{hidePaths(t.bake.failure.detail).text}</pre>
             </details>
             <div class="actions">
-              {#if t.bake.failure.log && !onAndroid}
+              {#if t.bake.failure.log && !mobileLayout}
                 <button
                   class="small"
                   onclick={() => {
@@ -134,7 +134,7 @@
   <div class="list" role="status" aria-live="polite">
     {#each infos as t (t.id)}
       <div
-        class={["toast", { rise: !onAndroid }]}
+        class={["toast", { rise: !mobileLayout }]}
         in:fly={into}
         out:fade={away}
         animate:flip={move}
@@ -304,7 +304,7 @@
   }
 
   /* Android: centred over the bottom of the page, as its snackbars are. */
-  :global(html[data-platform="android"]) .toasts {
+  :global(html[data-mobile]) .toasts {
     right: 16px;
     left: calc(var(--nav-left) + 16px);
     bottom: calc(16px + var(--nav-bottom));
@@ -313,7 +313,7 @@
     pointer-events: none;
   }
 
-  :global(html[data-platform="android"]) .toast {
+  :global(html[data-mobile]) .toast {
     align-items: center;
     width: min(100%, 520px);
     max-width: 560px;
@@ -321,29 +321,29 @@
     pointer-events: auto;
   }
 
-  :global(html[data-platform="android"]) .toast > :global(svg) {
+  :global(html[data-mobile]) .toast > :global(svg) {
     margin-top: 0;
   }
 
   /* A failure has several lines: its icon and cross stay at the top, level with the title. */
-  :global(html[data-platform="android"]) .list[role="alert"] .toast {
+  :global(html[data-mobile]) .list[role="alert"] .toast {
     align-items: flex-start;
   }
 
-  :global(html[data-platform="android"]) .list[role="alert"] .toast > :global(svg) {
+  :global(html[data-mobile]) .list[role="alert"] .toast > :global(svg) {
     margin-top: 10px;
   }
 
   /* Its Dismiss keeps a finger's size (app.css gives small buttons 44 px) without making the toast
      a line taller than its text: the button reaches over the toast's padding. */
-  :global(html[data-platform="android"]) .toast button {
+  :global(html[data-mobile]) .toast button {
     min-height: 40px;
     min-width: 40px;
     margin: -10px -4px -10px 0;
   }
 
   /* An action button is a plain button in the text column, not the cross that reaches over padding. */
-  :global(html[data-platform="android"]) .toast .actions button {
+  :global(html[data-mobile]) .toast .actions button {
     margin: 0;
   }
 </style>

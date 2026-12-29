@@ -248,7 +248,7 @@
     margin-right: auto;
   }
 
-  :global(html[data-platform="android"]) .ticks label {
+  :global(html[data-mobile]) .ticks label {
     min-height: 44px;
   }
 </style>

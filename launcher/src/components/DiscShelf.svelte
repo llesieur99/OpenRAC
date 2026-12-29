@@ -738,7 +738,7 @@
                 {@render more()}
               {/if}
             </div>
-            {#if startsGame && playable}
+            {#if startsGame && playable && supports(app.info, "mods")}
               <!-- |global: a local intro in an {#if} plays only when the {#if} changes, not with the
                  words around it on a new disc. Not as the page opens, where the words above it
                  show at once: alone it came in late and blinked. -->

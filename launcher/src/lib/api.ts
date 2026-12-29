@@ -169,6 +169,9 @@ export const onAndroid =
     ? androidUserAgent(navigator.userAgent)
     : typeof location !== "undefined" && new URLSearchParams(location.search).has("android"));
 
+/** Share the mobile layout while keeping platform-specific commands separate. */
+export const mobileLayout = onAndroid || onIOS;
+
 export type { TextureFolder, TexturePackImportMode, TexturePackPreview, TexturePackView };
 
 export type { InterfaceRun, InterfaceRunsView };
@@ -1296,7 +1299,9 @@ export async function pickIso(
     directory: false,
     multiple: false,
     title,
-    filters: [{ name: "Disc image", extensions: ["iso", "ISO", "chd", "CHD"] }],
+    filters: [
+      { name: "Disc image", extensions: onIOS ? ["iso", "ISO"] : ["iso", "ISO", "chd", "CHD"] },
+    ],
   });
 
   return typeof picked === "string" ? picked : null;

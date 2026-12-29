@@ -239,12 +239,12 @@
     line-height: 1;
   }
 
-  :global(html[data-platform="android"]) .trigger {
+  :global(html[data-mobile]) .trigger {
     width: 44px;
     height: 44px;
   }
 
-  :global(html[data-platform="android"]) .words {
+  :global(html[data-mobile]) .words {
     height: 44px;
   }
 
@@ -266,7 +266,7 @@
     background: var(--control-card);
   }
 
-  :global(html[data-platform="android"]) .words.chip {
+  :global(html[data-mobile]) .words.chip {
     height: auto;
     min-height: 30px;
   }

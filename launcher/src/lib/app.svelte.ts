@@ -16,6 +16,7 @@ import {
   type GameStatus,
   inTauri,
   type Library,
+  mobileLayout,
   onAndroid,
   onDiscCopy,
   onGameMove,
@@ -753,7 +754,7 @@ async function syncProgressWeb() {
 
 /** What is downloaded of OpenRAC Editor, the level editor (core editor_install.rs). */
 export async function readEditor() {
-  if (onAndroid) return;
+  if (mobileLayout) return;
 
   try {
     app.editor = await api.editorInstall();
@@ -873,10 +874,10 @@ export const settingsView = $state<{ tab: SettingsTab }>({ tab: "general" });
 /** The Games tab (the logo and the tab). On a desktop it opens the game shown last straight away,
  *  and a press while a game's page is open changes nothing (no page drawn again). */
 export function openGames() {
-  if (!onAndroid && app.page === "game") return;
+  if (!mobileLayout && app.page === "game") return;
   const known = app.library?.games.some((g) => g.versions.some((v) => v.key === app.version));
 
-  if (!onAndroid && app.version && known) openVersion(app.version);
+  if (!mobileLayout && app.version && known) openVersion(app.version);
   else app.page = "library";
 }
 
@@ -1241,6 +1242,8 @@ export async function installGame(
  * there before its set-up. Resolves to the place, or null when the player cancelled.
  */
 async function placeFor(game: string, title: string, place?: string): Promise<string | null> {
+  // UIKit stages the chosen ISO inside Documents/OpenRAC. It has no drive picker.
+  if (app.info?.platform === "ios") return app.config?.installDir ?? null;
   const install = app.library?.games.find((g) => g.id === game)?.install;
   const kept = install?.extracted ? (install.place.place ?? app.config?.installDir) : null;
 

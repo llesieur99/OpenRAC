@@ -82,7 +82,7 @@
        centred on the band, as the name above is, not shifted by the menu beside them. */
     grid-template-columns: 44px minmax(0, 1fr) 44px;
   }
-  :root:root html:not([data-platform="android"]) .hero > .steps {
+  :root:root html:not([data-mobile]) .hero > .steps {
     justify-content: center;
   }
   :root:root .hero > .go > :not(.go-row),
@@ -99,7 +99,7 @@
    (user): Play and its menu (48 px), under them Mods and Textures, half each (40 px). The steps
    and a job's strip take the band's full width below. A narrow window puts the column under
    the name. */
-:root:root:not([data-platform="android"]) .hero {
+:root:root:not([data-mobile]) .hero {
   /* Play's column (below); GamePlayer reads it to fit the name. */
   --go-width: 320px;
   display: grid;
@@ -110,7 +110,7 @@
   padding: clamp(18px, 4vw, 30px);
   min-height: 240px;
 }
-:root:root:not([data-platform="android"]) .hero > .title {
+:root:root:not([data-mobile]) .hero > .title {
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -123,20 +123,20 @@
   color: var(--on-game);
   text-shadow: 0 2px 18px rgb(0 0 0 / 0.45);
 }
-:root:root:not([data-platform="android"]) .hero > .title {
+:root:root:not([data-mobile]) .hero > .title {
   /* The column's whole width, so the page knows how much room the name has (GamePlayer). */
   justify-self: stretch;
   min-width: 0;
   position: relative;
 }
 /* A line never breaks: in a window too narrow even for the list's discs, it ends in "...". */
-:root:root:not([data-platform="android"]) .hero > .title .part {
+:root:root:not([data-mobile]) .hero > .title .part {
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-:root:root:not([data-platform="android"]) .hero > .title small {
+:root:root:not([data-mobile]) .hero > .title small {
   order: -1;
   /* 4 px more than the words alone: room for the chips, which stand out of the line. */
   margin: 0 0 10px;
@@ -147,7 +147,7 @@
   color: var(--glow);
   text-shadow: none;
 }
-:root:root:not([data-platform="android"]) .hero > .go {
+:root:root:not([data-mobile]) .hero > .go {
   justify-self: end;
   display: flex;
   flex-direction: row;
@@ -158,18 +158,18 @@
   max-width: 100%;
 }
 @media (max-width: 900px) {
-  :root:root:not([data-platform="android"]) .hero {
+  :root:root:not([data-mobile]) .hero {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "title" "go";
   }
-  :root:root:not([data-platform="android"]) .hero > .go {
+  :root:root:not([data-mobile]) .hero > .go {
     justify-self: start;
   }
 }
-:root:root:not([data-platform="android"]) .hero > .go > .go-row {
+:root:root:not([data-mobile]) .hero > .go > .go-row {
   display: contents;
 }
-:root:root:not([data-platform="android"]) .hero > .go > .go-row > .big {
+:root:root:not([data-mobile]) .hero > .go > .go-row > .big {
   order: 1;
   /* Play fills the column beside its menu. */
   flex: 1 1 0;
@@ -181,28 +181,28 @@
   font-size: 1rem;
   justify-content: center;
 }
-:root:root:not([data-platform="android"]) .hero > .go .menu,
-:root:root:not([data-platform="android"]) .hero > .go .menu-slot {
+:root:root:not([data-mobile]) .hero > .go .menu,
+:root:root:not([data-mobile]) .hero > .go .menu-slot {
   order: 2;
   flex: none;
 }
-:root:root:not([data-platform="android"]) .hero > .go .menu .trigger,
-:root:root:not([data-platform="android"]) .hero > .go .menu-slot {
+:root:root:not([data-mobile]) .hero > .go .menu .trigger,
+:root:root:not([data-mobile]) .hero > .go .menu-slot {
   width: 48px;
   height: 48px;
 }
-:root:root:not([data-platform="android"]) .hero > .go > :not(.go-row, .line, .menu) {
+:root:root:not([data-mobile]) .hero > .go > :not(.go-row, .line, .menu) {
   order: 3;
   display: flex;
   flex: 1 0 100%;
 }
 /* Mods and Textures: half the column each. */
-:root:root:not([data-platform="android"]) .hero > .go > .switches {
+:root:root:not([data-mobile]) .hero > .go > .switches {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
-:root:root:not([data-platform="android"]) .hero > .go .band-switch {
+:root:root:not([data-mobile]) .hero > .go .band-switch {
   /* Lower than Play (user): the main action stays the biggest button. */
   justify-content: center;
   height: 40px;
@@ -212,11 +212,11 @@
   font-size: 0.875rem;
 }
 /* The menu and the switch are one fill, as Export and Import beside them on the page. */
-:root:root:not([data-platform="android"]) .hero > .go .menu .trigger,
-:root:root:not([data-platform="android"]) .hero > .go .band-switch:not(.on) {
+:root:root:not([data-mobile]) .hero > .go .menu .trigger,
+:root:root:not([data-mobile]) .hero > .go .band-switch:not(.on) {
   background: var(--control-card);
 }
-:root:root:not([data-platform="android"]) .hero > .go > .line {
+:root:root:not([data-mobile]) .hero > .go > .line {
   order: 4;
   flex: 1 0 100%;
   grid-column: auto;
@@ -225,11 +225,11 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-:root:root:not([data-platform="android"]) .hero > .steps {
+:root:root:not([data-mobile]) .hero > .steps {
   grid-column: 1 / -1;
   justify-content: flex-start;
 }
-:root:root:not([data-platform="android"]) .hero > .job {
+:root:root:not([data-mobile]) .hero > .job {
   grid-column: 1 / -1;
   justify-self: stretch;
 }

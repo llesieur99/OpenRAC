@@ -5,7 +5,7 @@
   // game's colour and the theme's buttons: the tabs, the site, Discord.
   // On Android the same places are a navigation rail on the left, or a bar at the bottom when
   // the window is narrow, as Android's own apps have them (Material's navigation rail and bar).
-  import { api, inTauri, onAndroid } from "$lib/api";
+  import { api, inTauri, mobileLayout } from "$lib/api";
   import {
     app,
     jobs,
@@ -93,7 +93,7 @@
   let strip = $state<HTMLElement | null>(null);
   let more = $state({ start: false, end: false });
   $effect(() => {
-    if (!strip || onAndroid) return;
+    if (!strip || mobileLayout) return;
     const row = strip;
     const look = () => {
       const left = row.scrollLeft;
@@ -129,7 +129,7 @@
   const scrolled = () =>
     [...document.querySelectorAll("main, main > .frame > *")].some((e) => e.scrollTop > 1);
   $effect(() => {
-    if (onAndroid) return;
+    if (mobileLayout) return;
 
     const look = () => {
       under = scrolled();
@@ -155,7 +155,7 @@
 <!-- The haze behind a desktop's header once the page scrolls under it. Beside the header, not in
      it: the header has a view-transition-name (app.css), so a blur inside it would see nothing
      of the page behind. -->
-{#if !onAndroid}<div class={["haze", { under }]} aria-hidden="true"></div>{/if}
+{#if !mobileLayout}<div class={["haze", { under }]} aria-hidden="true"></div>{/if}
 
 <!-- With the launcher's title bar (titleBar.svelte.ts) the header is the bar: it drags the window,
      a double click maximizes it, a right click opens the window menu, and the window buttons sit
@@ -238,14 +238,14 @@
               }}
             >
               <span class="icon">
-                <Icon name={tab.icon} size={onAndroid ? 22 : 17} />
-                {#if onAndroid && tab.page === "settings" && app.update}<span
+                <Icon name={tab.icon} size={mobileLayout ? 22 : 17} />
+                {#if mobileLayout && tab.page === "settings" && app.update}<span
                     class="badge"
                     aria-hidden="true"
                   ></span>{/if}
               </span>
               <span class="label">{tab.label}</span>
-              {#if onAndroid && tab.page === "settings" && app.update}<span class="sr-only">
+              {#if mobileLayout && tab.page === "settings" && app.update}<span class="sr-only">
                   , an update is out
                 </span>{/if}
             </button>
@@ -271,7 +271,7 @@
       <div class="end">
         <!-- Android says it with a dot on Settings, where the update is (a pill at the rail's foot
          looked like a stray bar). -->
-        {#if app.update && !onAndroid}
+        {#if app.update && !mobileLayout}
           {const update = $derived(app.update)}
           <!-- A newer launcher: in the bar's dark brown, with a dot that says something is new. -->
           <button
@@ -290,7 +290,7 @@
           </button>
         {/if}
         {#if !inTauri}<span class="preview">Browser preview</span>{/if}
-        {#if !onAndroid}
+        {#if !mobileLayout}
           <!-- Where OpenRAC lives: the site and the community, two marks in one capsule of the selected
            tab's dark brown. -->
           <div class="links">
@@ -343,7 +343,7 @@
      ground, the logo's first letter in the game's colour as Android's rail has it, its buttons the
      theme's. Once the page scrolls under it, a haze fades in behind it: blurred and darkened,
      fading out below, so nothing runs into the buttons and neither an edge nor a shadow shows. */
-  :global(html:not([data-platform="android"])) .site-header {
+  :global(html:not([data-mobile])) .site-header {
     position: absolute;
     top: 0;
     left: 0;
@@ -380,25 +380,25 @@
     opacity: 1;
   }
 
-  :global(html:not([data-platform="android"])) .brand :global(.logo .first) {
+  :global(html:not([data-mobile])) .brand :global(.logo .first) {
     fill: var(--amber);
   }
 
-  :global(html:not([data-platform="android"])) .brand .ver {
+  :global(html:not([data-mobile])) .brand .ver {
     background: var(--control);
     color: var(--amber);
   }
 
   /* The open tab in the game's colour, its words in the page's dark ink. */
-  :global(html:not([data-platform="android"])) .slider {
+  :global(html:not([data-mobile])) .slider {
     background: var(--amber);
   }
 
-  :global(html:not([data-platform="android"])) .tab.on {
+  :global(html:not([data-mobile])) .tab.on {
     color: var(--bar-ink-deep);
   }
 
-  :global(html:not([data-platform="android"])) .preview {
+  :global(html:not([data-mobile])) .preview {
     background: var(--control);
     color: var(--soft);
   }
@@ -637,8 +637,8 @@
   }
 
   /* Android's rail and bottom bar lay the same buttons out themselves (below). */
-  :global(html[data-platform="android"]) .strip,
-  :global(html[data-platform="android"]) .strip-row {
+  :global(html[data-mobile]) .strip,
+  :global(html[data-mobile]) .strip-row {
     display: contents;
   }
 
@@ -801,7 +801,7 @@
 
   /* ---- Android: a navigation rail on the left ---- */
 
-  :global(html[data-platform="android"]) .site-header {
+  :global(html[data-mobile]) .site-header {
     flex-direction: column;
     gap: 16px;
     flex: none;
@@ -827,31 +827,31 @@
 
   /* The logo's mark in the gold, as wide as the rail's destinations: the rail has
      no room for the name. */
-  :global(html[data-platform="android"]) .brand {
+  :global(html[data-mobile]) .brand {
     flex: none;
     justify-content: center;
     width: 56px;
     padding-top: 6px;
   }
 
-  :global(html[data-platform="android"]) .brand > :global(.logo),
-  :global(html[data-platform="android"]) .brand .ver {
+  :global(html[data-mobile]) .brand > :global(.logo),
+  :global(html[data-mobile]) .brand .ver {
     display: none;
   }
 
   /* It stays still there: the logo of an app, not a control that plays. */
-  :global(html[data-platform="android"]) .brand .brand-mark {
+  :global(html[data-mobile]) .brand .brand-mark {
     display: contents;
     color: var(--amber);
   }
 
-  :global(html[data-platform="android"]) .brand .brand-mark :global(.logo) {
+  :global(html[data-mobile]) .brand .brand-mark :global(.logo) {
     width: 53px;
     height: auto;
     animation: none;
   }
 
-  :global(html[data-platform="android"]) nav {
+  :global(html[data-mobile]) nav {
     flex-direction: column;
     gap: 12px;
     height: auto;
@@ -861,14 +861,14 @@
     box-shadow: none;
   }
 
-  :global(html[data-platform="android"]) .slider,
-  :global(html[data-platform="android"]) .tab::before {
+  :global(html[data-mobile]) .slider,
+  :global(html[data-mobile]) .tab::before {
     display: none;
   }
 
   /* A destination: its icon in a circle that grows out from the middle when it is the open one,
      and its name under it. */
-  :global(html[data-platform="android"]) .tab {
+  :global(html[data-mobile]) .tab {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -884,21 +884,21 @@
     color: var(--soft);
   }
 
-  :global(html[data-platform="android"]) .tab:active,
-  :global(html[data-platform="android"]) .tab:global(.pad-press) {
+  :global(html[data-mobile]) .tab:active,
+  :global(html[data-mobile]) .tab:global(.pad-press) {
     transform: none;
     filter: none;
   }
 
   /* The focus rings the icon's circle: the tab is as wide as the rail, which cut a ring round it
      down to two lines across. */
-  :global(html[data-platform="android"]) .tab:focus-visible,
-  :global(html[data-platform="android"][data-input="pad"]) .tab:focus {
+  :global(html[data-mobile]) .tab:focus-visible,
+  :global(html[data-mobile][data-input="pad"]) .tab:focus {
     outline: none;
   }
 
-  :global(html[data-platform="android"]) .tab:focus-visible .icon,
-  :global(html[data-platform="android"][data-input="pad"]) .tab:focus .icon {
+  :global(html[data-mobile]) .tab:focus-visible .icon,
+  :global(html[data-mobile][data-input="pad"]) .tab:focus .icon {
     outline: 3px solid var(--amber);
     outline-offset: 3px;
   }
@@ -915,13 +915,13 @@
   }
 
   /* On Android's rail: a circle, as round as the logo's "O" above them. */
-  :global(html[data-platform="android"]) .icon {
+  :global(html[data-mobile]) .icon {
     width: 40px;
     height: 40px;
     border-radius: 50%;
   }
 
-  :global(html[data-platform="android"]) .icon::before {
+  :global(html[data-mobile]) .icon::before {
     display: block;
     content: "";
     position: absolute;
@@ -942,7 +942,7 @@
     transition: transform var(--medium) var(--ease);
   }
 
-  :global(html[data-platform="android"]) .tab.on {
+  :global(html[data-mobile]) .tab.on {
     color: var(--amber);
   }
 
@@ -968,7 +968,7 @@
   }
 
   /* The running task: its spinner, its name in the tooltip. */
-  :global(html[data-platform="android"]) .job {
+  :global(html[data-mobile]) .job {
     display: inline-flex;
     flex-direction: column;
     gap: 4px;
@@ -980,15 +980,15 @@
     border: 0;
   }
 
-  :global(html[data-platform="android"]) .job .clip {
+  :global(html[data-mobile]) .job .clip {
     display: none;
   }
 
-  :global(html[data-platform="android"]) .job .count {
+  :global(html[data-mobile]) .job .count {
     background: var(--ink-deep);
   }
 
-  :global(html[data-platform="android"]) .end {
+  :global(html[data-mobile]) .end {
     margin: auto 0 0;
     flex-direction: column;
   }
@@ -996,7 +996,7 @@
   /* ---- Android on a narrow window: a navigation bar at the bottom ---- */
 
   @media (max-width: 599px) {
-    :global(html[data-platform="android"]) .site-header {
+    :global(html[data-mobile]) .site-header {
       flex-direction: row;
       justify-content: space-around;
       width: 100%;
@@ -1010,20 +1010,20 @@
       overflow: visible;
     }
 
-    :global(html[data-platform="android"]) .brand,
-    :global(html[data-platform="android"]) .job,
-    :global(html[data-platform="android"]) .end {
+    :global(html[data-mobile]) .brand,
+    :global(html[data-mobile]) .job,
+    :global(html[data-mobile]) .end {
       display: none;
     }
 
-    :global(html[data-platform="android"]) nav {
+    :global(html[data-mobile]) nav {
       flex: 1;
       flex-direction: row;
       justify-content: space-around;
       overflow: visible;
     }
 
-    :global(html[data-platform="android"]) .tab {
+    :global(html[data-mobile]) .tab {
       flex: 1;
       width: auto;
     }

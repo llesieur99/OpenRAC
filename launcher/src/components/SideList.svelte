@@ -12,7 +12,7 @@
   // Android it is a row of pictures above the page (SideFrame), each named across its foot.
   import { untrack } from "svelte";
 
-  import { onAndroid } from "$lib/api";
+  import { mobileLayout } from "$lib/api";
   import { shortTitle, type SideEntry, titleLines } from "$lib/labels";
   import { hideMissing } from "$lib/media";
 
@@ -124,7 +124,7 @@
         </span>
       {/if}
       <span class="text">
-        {#if onAndroid}
+        {#if mobileLayout}
           <span class="name">{shortTitle(e.name)}</span>
         {:else}
           <!-- The game's own name goes to a line of its own when the whole does not fit on one. -->
@@ -474,7 +474,7 @@
     margin: -2px 0;
   }
 
-  :global(html[data-platform="android"]) .list {
+  :global(html[data-mobile]) .list {
     flex-direction: row;
     gap: 10px;
     width: max-content;
@@ -485,11 +485,11 @@
     border-right: none;
   }
 
-  :global(html[data-platform="android"]) :is(.group, .marker) {
+  :global(html[data-mobile]) :is(.group, .marker) {
     display: none;
   }
 
-  :global(html[data-platform="android"]) .entry {
+  :global(html[data-mobile]) .entry {
     position: relative;
     flex: none;
     width: auto;
@@ -498,32 +498,32 @@
     border-radius: var(--radius-sm);
   }
 
-  :global(html[data-platform="android"]) .entry.on {
+  :global(html[data-mobile]) .entry.on {
     background: none;
     box-shadow: none;
     transform: none;
   }
 
   @media (hover: hover) {
-    :global(html:where(:not([data-input="pad"]))[data-platform="android"]) .entry:hover:not(.on) {
+    :global(html:where(:not([data-input="pad"]))[data-mobile]) .entry:hover:not(.on) {
       background: none;
       box-shadow: none;
       transform: none;
     }
   }
 
-  :global(html[data-platform="android"]) .thumb {
+  :global(html[data-mobile]) .thumb {
     width: 112px;
     height: 63px;
     border-radius: var(--radius-sm);
   }
 
-  :global(html[data-platform="android"]) .entry:not(.on) .thumb {
+  :global(html[data-mobile]) .entry:not(.on) .thumb {
     opacity: 0.7;
   }
 
   /* The name across the picture's foot, the state left to the page. */
-  :global(html[data-platform="android"]) .text {
+  :global(html[data-mobile]) .text {
     position: absolute;
     inset: auto 0 0;
     width: auto;
@@ -535,7 +535,7 @@
     pointer-events: none;
   }
 
-  :global(html[data-platform="android"]) .name {
+  :global(html[data-mobile]) .name {
     overflow: hidden;
     font-size: 0.75rem;
     line-height: 1.2;
@@ -544,7 +544,7 @@
     color: var(--on-game);
   }
 
-  :global(html[data-platform="android"]) .state {
+  :global(html[data-mobile]) .state {
     display: none;
   }
 </style>

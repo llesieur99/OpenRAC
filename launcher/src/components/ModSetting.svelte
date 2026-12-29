@@ -650,7 +650,7 @@
     --control-hi: var(--control-card-hi);
   }
 
-  :global(html[data-platform="android"]) select {
+  :global(html[data-mobile]) select {
     min-height: 52px;
   }
 

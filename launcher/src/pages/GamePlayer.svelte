@@ -27,7 +27,7 @@
   import RendererChip from "$components/RendererChip.svelte";
   import SaveManagerBlock from "$components/SaveManagerBlock.svelte";
   import TexturesSwitch from "$components/TexturesSwitch.svelte";
-  import { type ActionView, api, onAndroid } from "$lib/api";
+  import { type ActionView, api, mobileLayout } from "$lib/api";
   import { app, clock, currentVersion, gamePage, guard, openDevelop, run } from "$lib/app.svelte";
   import { choiceFor, programOf } from "$lib/discChoice";
   import { pct } from "$lib/format";
@@ -100,7 +100,7 @@
   let hero = $state<HTMLElement | null>(null);
   let measure = $state<HTMLElement | null>(null);
   $effect(() => {
-    if (onAndroid || !hero || !measure) return;
+    if (mobileLayout || !hero || !measure) return;
     const band = hero;
     const lines = measure;
     const fit = () => {
@@ -261,7 +261,7 @@
                  on the desktop it goes to a line of its own, whole, when both do not fit on one. -->
             <span class="part">{name.series}</span>
             {#if name.game}<span class="part">{name.game}</span>{/if}
-            {#if !onAndroid}<span class="measure" aria-hidden="true" bind:this={measure}>
+            {#if !mobileLayout}<span class="measure" aria-hidden="true" bind:this={measure}>
                 {#each allLines as line, i (i)}<span>{line}</span>{/each}
               </span>{/if}
             <small>
@@ -272,7 +272,7 @@
             </small>
           </div>
 
-          {#if onAndroid}
+          {#if mobileLayout}
             <!-- Android: Play, the Mods switch and the menu are beside the disc on Games; the band only
                  leads back there. -->
             <button class="back" onclick={() => (app.page = "library")}>
@@ -390,14 +390,14 @@
             <SaveManagerBlock version={v} />
           </div>
         {/if}
-        {#if portReady && !onAndroid}
+        {#if portReady && !mobileLayout}
           <!-- Start this game without the launcher's window: Steam's own entry, a desktop shortcut. -->
           <div in:fly|global={arrive(100)}><GameShortcuts version={v.key} /></div>
         {/if}
         {#if portReady}
           <!-- What the port does otherwise than the PS2 game; the game fixes switch back. Folded on
                Android, under a line of what it holds. -->
-          <DifferencesBlock version={v} foldable={onAndroid} />
+          <DifferencesBlock version={v} foldable={mobileLayout} />
         {/if}
       </div>
     {/key}
@@ -691,7 +691,7 @@
      The picture and its shade as on the desktop's band; the name
      written on it in two lines, no box. Play and its menu are beside the disc on Games; the band
      only leads back there. */
-  :global(html[data-platform="android"]) .hero {
+  :global(html[data-mobile]) .hero {
     min-height: 168px;
     /* The name at the band's foot, level with the Games button (the band is a grid: compact.css). */
     align-content: end;
@@ -699,7 +699,7 @@
     border-radius: var(--radius);
   }
 
-  :global(html[data-platform="android"]) .hero > .title.box {
+  :global(html[data-mobile]) .hero > .title.box {
     display: flex;
     flex-direction: column;
     padding: 0;
@@ -713,7 +713,7 @@
     text-shadow: 0 2px 18px rgb(0 0 0 / 0.45);
   }
 
-  :global(html[data-platform="android"]) .hero > .title small {
+  :global(html[data-mobile]) .hero > .title small {
     order: -1;
     /* 4 px more than the words alone: room for the chips, which stand out of the line. */
     margin: 0 0 10px;
