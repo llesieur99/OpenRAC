@@ -4,11 +4,11 @@
 """Build the native iPhone/iPad application; keep discs and build output private."""
 import argparse
 import os
-import zipfile
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import zipfile
 
 
 def unsigned_ipa(app: Path) -> Path:
@@ -55,7 +55,8 @@ def main():
     if not args.skip_launcher_build:
         subprocess.run(["yarn", "build"], cwd=root / "launcher", check=True)
         subprocess.run(["cargo", "build", "--manifest-path", str(root / "launcher/ios/Cargo.toml"),
-                        "--release", "--target", "aarch64-apple-ios", "--locked"], check=True)
+                        "--release", "--target", "aarch64-apple-ios", "--locked"], check=True,
+                       env={**os.environ, "IPHONEOS_DEPLOYMENT_TARGET": "17.0"})
     target_dir = Path(os.environ.get("CARGO_TARGET_DIR", root / "launcher/target")).resolve()
     library = args.launcher_library or target_dir / "aarch64-apple-ios/release/libopenrac_launcher_ios.a"
     if not library.is_file():

@@ -193,8 +193,14 @@ NSString* json(id object) {
             return;
         }
         NSURL* source = self.selections[args[@"image"]];
-        if (!source
-            || ![args[@"game"] isEqualToString:openrac_ios_bundle()[@"engines"][0][@"game"]]) {
+        NSString* game = openrac_ios_bundle()[@"engines"][0][@"game"];
+        if ([args[@"image"] isEqualToString:@"openrac-installed://disc.iso"]) {
+            // Only reuse our own sandboxed copy. Never treat a web request as a local path.
+            source = [self.data
+                URLByAppendingPathComponent:[NSString
+                                                stringWithFormat:@"iso_data/%@/disc.iso", game]];
+        }
+        if (!source || ![args[@"game"] isEqualToString:game]) {
             [self reply:identifier ok:NO value:@"Choose a supported disc in Files first."];
             return;
         }

@@ -85,6 +85,14 @@ The outputs are `OpenRAC.app` and `OpenRAC-unsigned.ipa`. The IPA contains
    choose the ISO and keep OpenRAC open until **Play** is available. Cancelling
    the picker leaves the previous installation alone.
 
+### Updating a previous installation
+
+When levels exist but the installed disc has no sector map, the current engine
+cannot read the old setup directly. **Prepare existing ISO** reuses the image in
+OpenRAC’s own game folder. This follows the same staged preparation as Files.
+The old folder is retained if preparation succeeds. If the image is missing,
+use **Setup from your disc** and choose it in Files again.
+
 ## Engines and game data
 
 `port/ios/engines.json` registers supported engine/importer pairs. The bundle

@@ -50,6 +50,11 @@ it("opens Files from the mobile shelf and hands the selected ISO to UIKit", asyn
           if (command === "dialog_open") {
             result = cancel ? null : "openrac-selection://test/disc.iso";
             cancel = false;
+          } else if (command === "scan_discs" && location.search.includes("existingISO")) {
+            result = {
+              found: [{ game: "rac1", version: "rac1/ntsc", path: "openrac-installed://disc.iso" }],
+              choices: [],
+            };
           } else if (command === "install_game") {
             await host.recordCall(String(args.image));
             result = { id: 1, title: "Setup", command: "Setup", output: null, detached: false };
@@ -90,6 +95,11 @@ it("opens Files from the mobile shelf and hands the selected ISO to UIKit", asyn
       expect(calls.filter((c) => c === "install_game")).toHaveLength(1);
       expect(calls).not.toContain("install_places");
       expect(calls).not.toContain("put_game");
+      calls.length = 0;
+      await page.goto(page.url() + "&existingISO");
+      await page.getByRole("button", { name: /prepare existing iso/i }).click({ timeout: 10000 });
+      await expect.poll(() => calls.includes("openrac-installed://disc.iso")).toBe(true);
+      expect(calls).not.toContain("dialog_open");
       expect(errors).toEqual([]);
       await page.close();
     }

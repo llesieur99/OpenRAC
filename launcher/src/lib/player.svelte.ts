@@ -335,14 +335,16 @@ export function playerState(game: GameView, v: VersionView): PlayerState {
     return {
       ...base,
       kind: "set-up",
-      label: found ? "Setup" : "Setup from your disc",
+      label: found ? (onIOS ? "Prepare existing ISO" : "Setup") : "Setup from your disc",
       icon: "disc",
       hint: notInApp
         ? `${noBuildHint} You can run Setup now.`
         : planned
           ? "Not playable yet. You can run Setup now, so it is ready later."
           : found
-            ? `${found.inFolder ? "Found in your games folder" : "Your disc image"}: ${fileName(found.path)}`
+            ? onIOS
+              ? "Prepare the ISO already on this device for this version of OpenRAC. Your saves stay in place."
+              : `${found.inFolder ? "Found in your games folder" : "Your disc image"}: ${fileName(found.path)}`
             : onIOS
               ? "Choose your own NTSC-U disc image (.iso) in Files."
               : "Choose the image (.iso or .chd) of your own disc. OpenRAC never downloads a game.",

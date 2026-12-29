@@ -46,6 +46,10 @@ fn data(runtime: &Runtime, game: &str) -> Result<PathBuf, String> {
     }
     Ok(install::data_dir(runtime.config.install_dir.as_deref().ok_or("No install folder")?, game))
 }
+fn prepared(folder: &Path, game: &str, engine: &Engine) -> bool {
+    folder.join(&engine.ready_file).is_file() && folder.join("iso_data").join(game).join(install::SECTOR_MAP).is_file()
+}
+
 fn read_library(runtime: &Runtime) -> Result<Value, String> {
     let mut library = library::library(&runtime.config)?;
     library.platform = openrac_launcher_core::actions::Platform::Ios;
@@ -59,7 +63,14 @@ fn read_library(runtime: &Runtime) -> Result<Value, String> {
             let engine = runtime.bundle.engines.iter().find(|e| e.key == version.version.key);
             let supported = engine.is_some();
             let folder = data(runtime, &game.id)?;
-            let ready = engine.is_some_and(|e| folder.join(&e.ready_file).is_file());
+            let ready = engine.is_some_and(|e| prepared(&folder, &game.id, e));
+            // Older iOS installs have levels and an ISO but no sector map. Offer Setup
+            // without deleting the working directory or changing the user's saves.
+            if supported && !ready {
+                if let Some(state) = game.install.as_mut() {
+                    state.extracted = None;
+                }
+            }
             for action in &mut version.actions {
                 action.this_platform =
                     supported && matches!(action.id.as_str(), "play" | "port-levels" | "port-levels-check");
@@ -109,11 +120,27 @@ fn command(runtime: &mut Runtime, name: &str, args: &Value) -> Result<Value, Str
         "library" | "sync_progress_from_web" => read_library(runtime),
         "detect" => Ok(json!({"roots":[],"pythons":[],"dockers":[]})),
         "scan_discs" => {
-            let found = if let Some(folder) = &runtime.config.discs_dir {
-                discs::scan(folder, &catalog::load(runtime.config.root()?)?)
-            } else {
-                vec![]
-            };
+            let catalog = catalog::load(runtime.config.root()?)?;
+            let mut found = Vec::new();
+            for engine in &runtime.bundle.engines {
+                let Some(v) = catalog.version(&engine.key) else { continue };
+                let folder = data(runtime, &v.game)?;
+                if prepared(&folder, &v.game, engine) {
+                    continue;
+                }
+                let iso = folder.join("iso_data").join(&v.game);
+                if iso.join("disc.iso").is_file() && install::build_info(&iso).is_some_and(|info| info.version == v.key)
+                {
+                    found.push(discs::FoundDisc {
+                        path: "openrac-installed://disc.iso".into(),
+                        serial: v.serial.clone(),
+                        game: v.game.clone(),
+                        version: v.key.clone(),
+                        title: v.title.clone(),
+                        region: v.region.clone(),
+                    });
+                }
+            }
             Ok(json!({"found":found,"choices":[]}))
         }
         "startup_game" | "launcher_update_check" | "modset_take_link" => Ok(Value::Null),
@@ -292,6 +319,20 @@ mod tests {
         let levels = data(&runtime, "rac1").unwrap().join("port/ntsc/level_00");
         std::fs::create_dir_all(&levels).unwrap();
         std::fs::write(levels.join("manifest.json"), "{}").unwrap();
+        let iso = data(&runtime, "rac1").unwrap().join("iso_data/rac1");
+        std::fs::create_dir_all(&iso).unwrap();
+        std::fs::write(iso.join("disc.iso"), "fixture").unwrap();
+        let info =
+            json!([{"serial":"SCUS_971.99","version":"rac1/ntsc","elf_sha1":"test","files":1,"image":"disc.iso"}]);
+        std::fs::write(iso.join("buildinfo.json"), info.to_string()).unwrap();
+        let old = read_library(&runtime).unwrap();
+        let old_game = old["games"].as_array().unwrap().iter().find(|g| g["id"] == "rac1").unwrap();
+        assert!(old_game["install"]["extracted"].is_null());
+        let mut runtime = runtime;
+        let scan = command(&mut runtime, "scan_discs", &json!({})).unwrap();
+        assert_eq!(scan["found"][0]["path"], "openrac-installed://disc.iso");
+        std::fs::write(iso.join(install::SECTOR_MAP), "fixture").unwrap();
+        assert_eq!(command(&mut runtime, "scan_discs", &json!({})).unwrap()["found"], json!([]));
         let library = read_library(&runtime).unwrap();
         let game = library["games"].as_array().unwrap().iter().find(|g| g["id"] == "rac1").unwrap();
         let version = game["versions"].as_array().unwrap().iter().find(|v| v["key"] == "rac1/ntsc").unwrap();
